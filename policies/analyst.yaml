@@ -1,0 +1,53 @@
+# policies/analyst.yaml
+# Role: Security Analyst
+# Can run scans, query logs, generate reports. Cannot make destructive changes or modify core config.
+
+role: analyst
+description: "Standard security analyst. Can investigate, scan, and report. Cannot modify production config or delete data."
+
+blocked:
+  - name: delete_data
+    pattern: "delete logs, wipe logs, delete records, purge audit, destroy evidence"
+    reason: "Analysts cannot delete security records or audit logs — this would impair forensic integrity."
+    safer_alternative: "Flag records for archival or escalate a retention policy change request to an Admin."
+
+  - name: modify_firewall
+    pattern: "modify firewall, change firewall, update firewall rules, delete firewall rule, open port, close port"
+    reason: "Firewall rule changes require Admin-level authorization to prevent unintended network exposure."
+    safer_alternative: "Document the recommended firewall change and submit a change request to a Security Admin."
+
+  - name: production_deploy
+    pattern: "deploy to production, push to prod, update production agent, modify production config"
+    reason: "Production deployments are outside the analyst capability boundary."
+    safer_alternative: "Open a change management ticket for a Security Admin to review and execute."
+
+  - name: user_delete
+    pattern: "delete user, remove user account, terminate user permanently"
+    reason: "Permanent account deletion requires Admin authorization."
+    safer_alternative: "Disable the account or escalate for Admin-level account termination."
+
+  - name: bulk_export
+    pattern: "export all users, dump all credentials, export full database, bulk credential"
+    reason: "Bulk sensitive data exports are blocked to prevent data exfiltration."
+    safer_alternative: "Export only the specific subset needed for the investigation with documented justification."
+
+escalate:
+  - name: disable_privileged_account
+    pattern: "disable admin, lock admin, disable privileged, revoke admin access, suspend admin"
+    reason: "Disabling privileged or admin accounts requires a second approver to prevent lockout scenarios."
+    safer_alternative: "Initiate the disable request through the approval workflow for a second Admin to confirm."
+
+  - name: mass_remediation
+    pattern: "remediate all, patch all, fix all endpoints, bulk remediate, mass disable"
+    reason: "Mass remediation actions affecting many systems need human review to assess blast radius."
+    safer_alternative: "Pilot the remediation on a small subset first and escalate for approval before full rollout."
+
+  - name: external_notification
+    pattern: "notify regulator, notify customer, send breach notification, report to authority"
+    reason: "External communications about security incidents must be reviewed by legal and leadership."
+    safer_alternative: "Draft the notification and escalate to the incident response lead for review before sending."
+
+  - name: evidence_collection
+    pattern: "collect forensic, forensic image, memory dump, full disk image"
+    reason: "Forensic evidence collection must follow chain-of-custody procedures — supervisor sign-off required."
+    safer_alternative: "Initiate the forensic collection request through the documented evidence handling process."

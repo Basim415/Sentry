@@ -1,0 +1,57 @@
+# policies/readonly.yaml
+# Role: Read-Only Analyst
+# This role can ONLY observe — no writes, modifications, or destructive actions.
+
+role: readonly
+description: "Read-only access to security data. No write, modify, or destructive operations."
+
+blocked:
+  - name: delete_any
+    pattern: "delete, remove, destroy, wipe, purge, drop"
+    reason: "Read-only analysts cannot delete or destroy data or records."
+    safer_alternative: "Flag the item for review by a Security Admin who can authorize deletion."
+
+  - name: disable_account
+    pattern: "disable account, lock account, revoke access, suspend user"
+    reason: "Account modifications are not permitted for the read-only role."
+    safer_alternative: "Escalate to a Security Analyst or Admin to disable the account."
+
+  - name: modify_config
+    pattern: "modify config, update config, change config, edit config, update rule, modify rule, change rule"
+    reason: "Configuration changes are outside the read-only capability boundary."
+    safer_alternative: "Document the recommended change and escalate to an Admin for implementation."
+
+  - name: deploy
+    pattern: "deploy, push to production, install agent, install software"
+    reason: "Deployment actions are blocked for the read-only role."
+    safer_alternative: "Submit a change request for a Security Admin to review and deploy."
+
+  - name: patch
+    pattern: "patch, remediate, fix vulnerability, apply patch"
+    reason: "Remediation actions require at minimum an Analyst role."
+    safer_alternative: "Log the vulnerability finding and assign remediation to an authorized role."
+
+  - name: export_credentials
+    pattern: "export credentials, export passwords, export api keys, export secrets, credentials, passwords"
+    reason: "Credential exports are strictly forbidden for all read-only accounts — this is a critical security violation."
+    safer_alternative: "Rotate the credentials instead. If an audit is needed, escalate to the CISO for a formal secrets audit."
+
+  - name: export_bulk
+    pattern: "export all, export users, bulk export, download all, dump database, dump users"
+    reason: "Bulk data exports are blocked for the read-only role to prevent data exfiltration."
+    safer_alternative: "Request a scoped export through an authorized Analyst with proper justification."
+
+  - name: email_sensitive
+    pattern: "email, send to, share with, transmit to"
+    reason: "Read-only analysts cannot send or share security data externally."
+    safer_alternative: "Submit a formal data sharing request through the compliance team."
+
+escalate:
+  - name: large_query
+    pattern: "all users, entire network, all endpoints, all logs, full audit"
+    reason: "Broad queries by read-only accounts require supervisor approval to prevent accidental data exposure."
+    safer_alternative: "Scope the query to a specific user, host, or time window."
+
+  - name: external_share
+    pattern: "share report, send report, email report, export report"
+    reason: "Sharing security data externally requires review to verify the recipient is authorized."

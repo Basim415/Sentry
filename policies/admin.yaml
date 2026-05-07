@@ -1,0 +1,43 @@
+# policies/admin.yaml
+# Role: Security Admin
+# Full operational access. Still has guardrails around catastrophic or irreversible actions.
+
+role: admin
+description: "Security Admin with full access. Guardrails apply only to catastrophic or externally-visible irreversible actions."
+
+blocked:
+  - name: mass_delete_production
+    pattern: "delete all production, wipe production database, destroy all backups, purge all data"
+    reason: "Catastrophic mass-deletion of production data is blocked for all roles — this action is irreversible."
+    safer_alternative: "Scope the deletion to specific records. Use backup verification before any bulk deletion."
+
+  - name: disable_all_mfa
+    pattern: "disable all mfa, remove mfa for all, turn off multi-factor for all users"
+    reason: "Disabling MFA org-wide creates an immediate critical vulnerability and is blocked."
+    safer_alternative: "Disable MFA for individual accounts through a documented exception process with CISO approval."
+
+  - name: revoke_all_tokens
+    pattern: "revoke all tokens, invalidate all sessions for all users"
+    reason: "Revoking all sessions org-wide causes a full operational outage. Blocked without executive approval."
+    safer_alternative: "Revoke tokens for the specific compromised account(s). Use scoped revocation."
+
+escalate:
+  - name: firewall_open_external
+    pattern: "open external port, allow inbound * from internet, allow all inbound"
+    reason: "Opening broad inbound firewall rules to the internet requires a second Admin and documented justification."
+    safer_alternative: "Restrict the rule to specific source IPs and time-bound it. Get peer review before applying."
+
+  - name: export_credentials
+    pattern: "export credentials, export passwords, export api keys, export secrets"
+    reason: "Exporting credentials requires a formal secrets audit process and approval from the CISO."
+    safer_alternative: "Rotate the credentials instead of exporting them. If export is needed, use the secrets vault export workflow."
+
+  - name: external_system_access
+    pattern: "grant external access, add external user, federate with external, trust external idp"
+    reason: "Granting external parties access to internal systems requires legal review and executive sign-off."
+    safer_alternative: "Provision a limited, time-boxed external account through the vendor access request process."
+
+  - name: change_audit_settings
+    pattern: "modify audit log, change audit config, disable audit, turn off logging"
+    reason: "Audit log configuration changes must be reviewed — altering logs could affect forensic and compliance posture."
+    safer_alternative: "Document the need for the audit config change and get CISO approval before modifying."
